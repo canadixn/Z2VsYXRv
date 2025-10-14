@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cHBkYXdnZ2cncyBuaWdodG1hcmU=</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            background: #f5f5f5;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        #gameCanvas {
+            display: block;
+            background: white;
+        }
+        
+        #hud {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        #hud.visible {
+            display: block;
+        }
+        
+        #hudText {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        #closeButton {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            float: right;
+        }
+        
+        #closeButton:hover {
+            background: #45a049;
+        }
+        
+        #interactPrompt {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        #interactPrompt.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="interactPrompt">Press Z to open chest</div>
+    
+    <div id="hud">
+        <div id="hudText"></div>
+        <button id="closeButton">Close</button>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud');
+        const hudText = document.getElementById('hudText');
+        const closeButton = document.getElementById('closeButton');
+        const interactPrompt = document.getElementById('interactPrompt');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        // Player object
+        const player = {
+            x: 100,
+            y: canvas.height / 2,
+            size: 30,
+            speed: 1,
+            color: 'black',
+            walkCycle: 0,
+            isWalking: false
+        };
+        
+        // Chest object
+        const chest = {
+            x: canvas.width - 150,
+            y: canvas.height / 2 - 25,
+            width: 60,
+            height: 50,
+            opened: false
+        };
+        
+        // Note text
+        const noteText = "Wkc5dlpHOXZaRzl2Wkc5dlpIVjFkU0JwYm5Od1pXTjBiM0lnWjJGa1oyVjA=";
+        
+        // Keyboard state
+        const keys = {};
+        
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            // Check for space bar to interact with chest
+            if (e.key === 'z' && isNearChest() && !chest.opened) {
+                e.preventDefault();
+                openChest();
+            }
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+        
+        closeButton.addEventListener('click', () => {
+            hud.classList.remove('visible');
+        });
+        
+        function isNearChest() {
+            const distance = Math.sqrt(
+                Math.pow(player.x - chest.x, 2) + 
+                Math.pow(player.y - chest.y, 2)
+            );
+            return distance < 80;
+        }
+        
+        function openChest() {
+            chest.opened = true;
+            hudText.textContent = noteText;
+            hud.classList.add('visible');
+            interactPrompt.classList.remove('visible');
+        }
+        
+        function updatePlayer() {
+            // Track if player is moving
+            player.isWalking = false;
+            
+            // Move player based on arrow keys
+            if (keys['ArrowUp'] || keys['w']) {
+                player.y = Math.max(player.size, player.y - player.speed);
+                player.isWalking = true;
+            }
+            if (keys['ArrowDown'] || keys['s']) {
+                player.y = Math.min(canvas.height - player.size, player.y + player.speed);
+                player.isWalking = true;
+            }
+            if (keys['ArrowLeft'] || keys['a']) {
+                player.x = Math.max(player.size, player.x - player.speed);
+                player.isWalking = true;
+            }
+            if (keys['ArrowRight'] || keys['d']) {
+                player.x = Math.min(canvas.width - player.size, player.x + player.speed);
+                player.isWalking = true;
+            }
+            
+            // Update walk cycle
+            if (player.isWalking) {
+                player.walkCycle += 0.2;
+            }
+        }
+        
+        function drawPlayer() {
+            const headSize = 15;
+            const bodyHeight = 25;
+            const limbLength = 15;
+            
+            // Calculate limb swing based on walk cycle
+            const legSwing = player.isWalking ? Math.sin(player.walkCycle) * 20 : 0;
+            const armSwing = player.isWalking ? Math.sin(player.walkCycle + Math.PI) * 15 : 0;
+            
+            ctx.strokeStyle = player.color;
+            ctx.fillStyle = player.color;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            
+            // Draw head
+            ctx.beginPath();
+            ctx.arc(player.x, player.y - bodyHeight/2 - headSize, headSize, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw eyes
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(player.x - 5, player.y - bodyHeight/2 - headSize - 3, 3, 0, Math.PI * 2);
+            ctx.arc(player.x + 5, player.y - bodyHeight/2 - headSize - 3, 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw smile
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y - bodyHeight/2 - headSize + 3, 6, 0, Math.PI);
+            ctx.stroke();
+            
+            // Draw body
+            ctx.strokeStyle = player.color;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y - bodyHeight/2);
+            ctx.lineTo(player.x, player.y + bodyHeight/2);
+            ctx.stroke();
+            
+            // Draw arms
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y - bodyHeight/2 + 5);
+            ctx.lineTo(player.x - 10, player.y - bodyHeight/2 + 5 + limbLength + armSwing);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y - bodyHeight/2 + 5);
+            ctx.lineTo(player.x + 10, player.y - bodyHeight/2 + 5 + limbLength - armSwing);
+            ctx.stroke();
+            
+            // Draw legs
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y + bodyHeight/2);
+            ctx.lineTo(player.x - 8, player.y + bodyHeight/2 + limbLength - legSwing);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y + bodyHeight/2);
+            ctx.lineTo(player.x + 8, player.y + bodyHeight/2 + limbLength + legSwing);
+            ctx.stroke();
+        }
+        
+        function drawChest() {
+            // Chest base
+            ctx.fillStyle = 'white';
+            ctx.fillRect(chest.x, chest.y + 20, chest.width, chest.height - 20);
+            
+            // Chest lid
+            ctx.fillStyle = 'white';
+            if (chest.opened) {
+                ctx.fillRect(chest.x, chest.y - 10, chest.width, 25);
+            } else {
+                ctx.fillRect(chest.x, chest.y, chest.width, 25);
+                ctx.beginPath();
+                ctx.arc(chest.x + chest.width/2, chest.y, chest.width/2, Math.PI, 0);
+                ctx.fill();
+            }
+            
+            // Chest outline
+            ctx.strokeStyle = 'black';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(chest.x, chest.y + 20, chest.width, chest.height - 20);
+            
+            if (chest.opened) {
+                ctx.strokeRect(chest.x, chest.y - 10, chest.width, 25);
+            } else {
+                ctx.strokeRect(chest.x, chest.y, chest.width, 25);
+                ctx.beginPath();
+                ctx.arc(chest.x + chest.width/2, chest.y, chest.width/2, Math.PI, 0);
+                ctx.stroke();
+            }
+            
+            // Lock
+            if (!chest.opened) {
+                ctx.fillStyle = 'gold';
+                ctx.beginPath();
+                ctx.arc(chest.x + chest.width/2, chest.y + 30, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+        
+        function gameLoop() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Update
+            updatePlayer();
+            
+            // Check proximity to chest
+            if (isNearChest() && !chest.opened) {
+                interactPrompt.classList.add('visible');
+            } else {
+                interactPrompt.classList.remove('visible');
+            }
+            
+            // Draw
+            drawChest();
+            drawPlayer();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            chest.x = canvas.width - 150;
+        });
+        
+        // Start game
+        gameLoop();
+    </script>
+</body>
+</html>
+
+<!-- 
+
+
+ ░▒▓██████▓▒░ ░▒▓██████▓▒░ ░▒▓██████▓▒░░▒▓███████▓▒░              ░▒▓█▓▒░░▒▓█▓▒░▒▓████████▓▒░▒▓███████▓▒░░▒▓█▓▒░░▒▓█▓▒░       ░▒▓██████▓▒░ ░▒▓██████▓▒░ ░▒▓██████▓▒░░▒▓███████▓▒░         
+░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░             ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░        
+░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░              ░▒▓█▓▒▒▓█▓▒░░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░      ░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░        
+░▒▓█▓▒▒▓███▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░              ░▒▓█▓▒▒▓█▓▒░░▒▓██████▓▒░ ░▒▓███████▓▒░ ░▒▓██████▓▒░       ░▒▓█▓▒▒▓███▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░        
+░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░               ░▒▓█▓▓█▓▒░ ░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░  ░▒▓█▓▒░          ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░        
+░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓██▓▒░        ░▒▓█▓▓█▓▒░ ░▒▓█▓▒░      ░▒▓█▓▒░░▒▓█▓▒░  ░▒▓█▓▒░          ░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓█▓▒░░▒▓█▓▒░▒▓██▓▒░ 
+ ░▒▓██████▓▒░ ░▒▓██████▓▒░ ░▒▓██████▓▒░░▒▓███████▓▒░░▒▓██▓▒░         ░▒▓██▓▒░  ░▒▓████████▓▒░▒▓█▓▒░░▒▓█▓▒░  ░▒▓█▓▒░           ░▒▓██████▓▒░ ░▒▓██████▓▒░ ░▒▓██████▓▒░░▒▓███████▓▒░░▒▓██▓▒░ 
+                                                                                                                                                                                          
+                                                                                                                                                                                          
+You might be wondering: If everyone is Dilbert, that means no one is Dilbert. So how the fuck does that make any sense? 
+
+Dilbert is real in the sense that He is a reflection on ourselves. It is an irony that you were violent with Elmo that you caused the downfall of Dilbert's frame. As he stood up on thy wall, He stared into the eyes of the viewer, even the eyes into you on your OBS monitor.
+And the seer stared back, as 'twere a mirror. But at the same time, he isn't real, physically. You made it out of debt merely because of Dilbert, and now He is gone. 
+
+Well I put you through a hoopla, ppdawggg, a puzzle if you will. You are almost at the end.
+
+Well I was behind Elmo, I was behind this video. Everything was made by me. Just so you yourself can see who you truly are.
+
+Do you want the truth then? DM my ambassador shallan "rainbow runner" for an HTML file you must download then drag onto your browser.
+
+ 
+
+
+-->
